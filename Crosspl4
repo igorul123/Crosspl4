@@ -1,0 +1,124 @@
+class TemperatureMeasurement {
+  DateTime _date;
+  double _temperature;
+  String _comment;
+
+  TemperatureMeasurement(this._date, this._temperature, this._comment);
+
+  DateTime get date => _date;
+  double get temperature => _temperature;
+  String get comment => _comment;
+
+  set date(DateTime value) => _date = value;
+  set temperature(double value) => _temperature = value;
+  set comment(String value) => _comment = value;
+
+  @override
+  String toString() {
+    return "Дата: ${_date.toIso8601String()}, "
+        "Температура: $_temperature°C, "
+        "Коментар: $_comment";
+  }
+}
+
+class DataStorage<T> {
+  final List<T> _items = [];
+
+  void addItem(T item) => _items.add(item);
+
+  List<T> get items => _items;
+
+  void printAll() {
+    for (var i in _items) {
+      print(i);
+    }
+  }
+}
+
+class Weather {
+  int _year;
+  String _comment;
+  Set<TemperatureMeasurement> _measurements;
+
+  Weather(this._year, this._comment) : _measurements = {};
+
+  int get year => _year;
+  String get comment => _comment;
+
+  set comment(String value) => _comment = value;
+
+  void addMeasurement(TemperatureMeasurement m) {
+    _measurements.add(m);
+  }
+
+  TemperatureMeasurement? minTemperature() {
+    if (_measurements.isEmpty) return null;
+    return _measurements.reduce((a, b) =>
+        a.temperature < b.temperature ? a : b);
+  }
+
+  TemperatureMeasurement? maxWordsInComment() {
+    if (_measurements.isEmpty) return null;
+    return _measurements.reduce((a, b) =>
+        a.comment.split(" ").length > b.comment.split(" ").length ? a : b);
+  }
+
+  String lastWordInComment() {
+    var words = _comment.trim().split(" ");
+    return words.isNotEmpty ? words.last : "";
+  }
+
+  void printInfo() {
+    print("Рік: $_year");
+    print("Коментар: $_comment");
+    print("Виміри:");
+    _measurements.forEach((m) => print(m));
+  }
+}
+
+T findMin<T extends Comparable>(List<T> list) {
+  list.sort();
+  return list.first;
+}
+
+void printList<T>(Iterable<T> items) {
+  for (var i in items) {
+    print(i);
+  }
+}
+
+void addItemToStorage<T>(DataStorage<T> storage, T item) {
+  storage.addItem(item);
+}
+
+void main() {
+  var weather = Weather(2025, "bumbumbum bambam");
+
+  weather.addMeasurement(
+      TemperatureMeasurement(DateTime(2025, 1, 10), -5.3, "bim bim bim"));
+  weather.addMeasurement(
+      TemperatureMeasurement(DateTime(2025, 6, 15), 32.0, "br br patapim"));
+  weather.addMeasurement(
+      TemperatureMeasurement(DateTime(2025, 9, 20), 18.5, "qwertyu asdfgh"));
+
+  weather.printInfo();
+
+  print("\nМінімальна температура: ${weather.minTemperature()}");
+  print("Найбільша кількість слів: ${weather.maxWordsInComment()}");
+  print("Останнє слово: ${weather.lastWordInComment()}");
+
+  print("\n=== Використання generic класу ===");
+  var storage = DataStorage<TemperatureMeasurement>();
+  addItemToStorage(storage, TemperatureMeasurement(DateTime(2025, 12, 31), -10.5, "New Year frost"));
+  storage.printAll();
+
+  print("\n=== Використання generic методів ===");
+  var numbers = [8, 3, 12, 5];
+  print("Мінімальне число: ${findMin(numbers)}");
+
+  var words = ["зима", "весна", "літо", "осінь"];
+  print("Мінімальне слово (лексикографічно): ${findMin(words)}");
+
+  print("\nСписок слів:");
+  printList(words);
+}
